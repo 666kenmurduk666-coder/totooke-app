@@ -1,16 +1,16 @@
 {
-    "version":  "totooke-1.9.12",
+    "version":  "totooke-1.9.13",
     "app":  {
-                "versionCode":  22,
-                "versionName":  "1.9.12",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.12/TotoOke-Sakalam-1.9.12.apk",
+                "versionCode":  23,
+                "versionName":  "1.9.13",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.13/TotoOke-Sakalam-1.9.13.apk",
                 "bytes":  25619410,
-                "sha256":  "ebc5012e30ce2486c720bd8b5152e94ae7c598e963190a6254fa6cee8a1551aa",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.12",
+                "sha256":  "e13d0ab4ff3c6638365af4060a6bfd1510d800365d13b03575c9cc15c8b110a0",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.13",
                 "notes":  [
-                              "Pricing correction: P300 now gives 120 days (4 months), P100 gives 30 days",
-                              "Server auto-activate updated (verified: P300 -\u003e +120 days, expires 2027-04-09 from Dec 10)",
-                              "Admin Approve 120d button; ticker/popup/Activate texts updated to P300=120 araw"
+                              "Comic-bubble guides on the Activate screen: small green bubbles at the GCash field, Gift Code field and Nature download button on first launch (tap any bubble to dismiss, shown once)",
+                              "Includes 1.9.12 pricing: P100 = 30 days, P300 = 120 days everywhere (server, admin, app texts)",
+                              "Includes 1.9.10 scan fixes and 1.9.9 features: no free trial, in-app Nature Videos pack download, ticker on all screens with expiry/update reminders, reports with alarm + AI draft"
                           ],
                 "minSdk":  23
             }
