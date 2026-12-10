@@ -17,7 +17,7 @@
   h1 { font-size: 20px; margin: 0 0 4px; }
   .sub { color: #9fb3c8; font-size: 13px; margin-bottom: 16px; }
   .card { background: #171d24; border: 1px solid #26313d; border-radius: 10px; padding: 16px; margin: 14px 0; }
-  input, button { font-size: 15px; padding: 9px 12px; border-radius: 8px; border: 1px solid #33404e; background: #0d1117; color: #e6edf3; }
+  input, button, textarea { font-size: 15px; padding: 9px 12px; border-radius: 8px; border: 1px solid #33404e; background: #0d1117; color: #e6edf3; }
   button { background: #1f6f43; border-color: #1f6f43; cursor: pointer; font-weight: 600; }
   button.secondary { background: #26313d; border-color: #33404e; }
   button.danger { background: #8b2e2e; border-color: #8b2e2e; }
@@ -85,6 +85,18 @@
     <button id="logoutBtn" class="secondary">Logout</button>
   </div>
   <div id="stats" class="sub" style="margin-top:10px"></div>
+
+  <h3>AI Assistant (Groq)</h3>
+  <div class="row" style="margin-bottom:8px">
+    <button id="aiSummaryBtn" class="secondary">Buod ng requests ngayon</button>
+    <span class="small">I-summarize ng AI ang requests/licenses at i-flag ang kahina-hinala (pattern lang).</span>
+  </div>
+  <div class="row" style="margin-bottom:8px">
+    <input id="aiQuestion" class="grow" type="text" maxlength="500" placeholder="Magtanong hal.: alin ang kahina-hinala? ano ang pending ko ngayon?">
+    <button id="aiAskBtn">Magtanong</button>
+  </div>
+  <div id="aiOut" style="white-space:pre-wrap; min-height:20px; font-size:14px"></div>
+  <div class="small" style="margin-top:6px">Note: Hindi nao-verify ng AI ang GCash payment (walang GCash API). Nasa Supabase secrets lang ang Groq key — wala sa website/APK. Kung “wala pang Groq key” ang lumabas, i-set muna ng boss ang secret sa Supabase Dashboard.</div>
 
   <h3>Activation requests</h3>
   <div style="overflow-x:auto">
@@ -284,6 +296,42 @@ window.delGift = async function (code) {
   await loadAll();
 };
 
+function maskRef(ref) { const s = String(ref || ''); return s.length <= 4 ? s : '****' + s.slice(-4); }
+function shortDev(d) { const s = String(d || ''); return s.length > 8 ? s.slice(0, 8) + '…' : s; }
+function buildSnapshot() {
+  const count = (status) => requests.filter(r => r.status === status).length;
+  const expiring = licenses.filter(l => { const d = daysLeft(l.expires); return !isNaN(d) && d >= 0 && d <= 7; });
+  return {
+    generatedAt: new Date().toISOString(),
+    counts: {
+      requests: requests.length, pending: count('pending'), approved: count('approved'), rejected: count('rejected'),
+      licenses: licenses.length, expiringWithin7d: expiring.length,
+      giftCodesTotal: gifts.length, giftUnused: gifts.filter(g => !g.used_by).length,
+    },
+    recentRequests: requests.slice(0, 30).map(r => ({
+      when: fmtDate(r.created_at), device: shortDev(r.device), refMasked: maskRef(r.gcash_ref), amount: r.amount, status: r.status,
+    })),
+    expiringLicenses: expiring.slice(0, 20).map(l => ({ device: shortDev(l.device), expires: fmtDate(l.expires), daysLeft: daysLeft(l.expires) })),
+    recentLicenses: licenses.slice(0, 10).map(l => ({ device: shortDev(l.device), expires: fmtDate(l.expires) })),
+  };
+}
+window.askGroq = async function (fixedQuestion) {
+  const out = $('aiOut');
+  const q = (fixedQuestion !== undefined && fixedQuestion !== null) ? String(fixedQuestion) : $('aiQuestion').value.trim();
+  out.textContent = 'Nag-iisip ang AI assistant...';
+  try {
+    const { data, error } = await sb.functions.invoke('groq-assist', { body: { question: q, snapshot: buildSnapshot() } });
+    if (error) {
+      let detail = error.message || String(error);
+      try { const ctx = await error.context.json(); if (ctx && ctx.error) detail = ctx.error; } catch (e) {}
+      out.textContent = 'AI hindi pa ready: ' + detail;
+      return;
+    }
+    if (!data || !data.ok) { out.textContent = 'AI hindi pa ready: ' + ((data && data.error) || 'unknown'); return; }
+    out.textContent = data.answer;
+  } catch (e) { out.textContent = 'AI error: ' + ((e && e.message) || e); }
+};
+
 async function showSession(session) {
   const loggedIn = !!session;
   $('loginCard').classList.toggle('hidden', loggedIn);
@@ -302,6 +350,9 @@ $('loginBtn').addEventListener('click', async () => {
 });
 $('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); });
+$('aiSummaryBtn').addEventListener('click', () => window.askGroq('Buod ng activation requests at licenses ngayon, i-flag ang kahina-hinala.'));
+$('aiAskBtn').addEventListener('click', () => window.askGroq());
+$('aiQuestion').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('aiAskBtn').click(); });
 $('refreshBtn').addEventListener('click', () => loadAll().catch(e => msg('Error: ' + e.message)));
 $('genGiftBtn').addEventListener('click', () => window.genGift());
 $('search').addEventListener('input', render);
