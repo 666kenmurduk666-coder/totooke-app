@@ -1,15 +1,19 @@
 {
-    "version":  "totooke-1.9.5",
+    "version":  "totooke-1.9.6",
     "app":  {
-                "versionCode":  15,
-                "versionName":  "1.9.5",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.5/TotoOke-Sakalam-1.9.5.apk",
-                "bytes":  25590651,
-                "sha256":  "388cba20ab7cc8674b5de5faf278ed0c902e4fdc4ae84ec9b6879ca99bde9dba",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.5",
+                "versionCode":  16,
+                "versionName":  "1.9.6",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.6/TotoOke-Sakalam-1.9.6.apk",
+                "bytes":  25619410,
+                "sha256":  "ae2a84cbc8e0154d5e5622fb3058f2aabb7b6cfbecf230bb7d37db1efd0e0c30",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.6",
                 "notes":  [
-                              "TotoOke Sakalam 1.9.5 - Activation screen",
-                              "May TotoOke Activate icon: makikita ang Device ID at license status, puwedeng mag-submit ng GCash activation request. Check-only pa rin, walang lock-out."
+                              "Philippines Nature fullscreen background (falls, El Nido, Chocolate Hills, Banaue, Mayon, reef) - default, no black bars in portrait or landscape",
+                              "3-mode stage background cycle: Nature -\u003e Pacman highlights -\u003e Song video",
+                              "Gift code redemption in TotoOke Activate screen",
+                              "License timer banner, GCash info, auto-lock on expiry with trial/grace",
+                              "Futuristic TO logo + Santa logo on stage; FIND panel auto-hides after 10s",
+                              "Watermark removed; visible Kara-okay branding replaced with TotoOke Sakalam"
                           ],
                 "minSdk":  23
             }
