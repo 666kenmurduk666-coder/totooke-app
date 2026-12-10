@@ -88,6 +88,12 @@
 
   <h3>AI Assistant (Groq)</h3>
   <div class="row" style="margin-bottom:8px">
+    <input id="groqKey" class="grow" type="password" autocomplete="off" placeholder="I-paste ang Groq API key dito (lagayan ng key)">
+    <button id="groqSaveBtn" class="secondary">Save key</button>
+    <button id="groqClearBtn" class="secondary">Alisin</button>
+  </div>
+  <div class="small" style="margin-bottom:8px">Ang key ay mase-save <b>sa browser/device mo lang</b> (localStorage) at ipapadala sa groq-assist function pag nagtanong ka. Huwag gamitin sa shared/public na device. Kung ayaw mong i-save sa browser, puwede rin itong i-set bilang Supabase secret na <span class="mono">GROQ_API_KEY</span>.</div>
+  <div class="row" style="margin-bottom:8px">
     <button id="aiSummaryBtn" class="secondary">Buod ng requests ngayon</button>
     <span class="small">I-summarize ng AI ang requests/licenses at i-flag ang kahina-hinala (pattern lang).</span>
   </div>
@@ -315,12 +321,31 @@ function buildSnapshot() {
     recentLicenses: licenses.slice(0, 10).map(l => ({ device: shortDev(l.device), expires: fmtDate(l.expires) })),
   };
 }
+function initGroqKey() {
+  try { $('groqKey').value = localStorage.getItem('totooke_groq_key') || ''; } catch (e) {}
+}
+$('groqSaveBtn').addEventListener('click', () => {
+  const v = $('groqKey').value.trim();
+  try {
+    if (v) localStorage.setItem('totooke_groq_key', v); else localStorage.removeItem('totooke_groq_key');
+  } catch (e) {}
+  msg(v ? 'Groq key na-save sa browser/device na ito lang (naka-blur sa field).' : 'Groq key inalis sa browser na ito.');
+});
+$('groqClearBtn').addEventListener('click', () => {
+  $('groqKey').value = '';
+  try { localStorage.removeItem('totooke_groq_key'); } catch (e) {}
+  msg('Groq key inalis sa browser na ito.');
+});
+initGroqKey();
+
 window.askGroq = async function (fixedQuestion) {
   const out = $('aiOut');
   const q = (fixedQuestion !== undefined && fixedQuestion !== null) ? String(fixedQuestion) : $('aiQuestion').value.trim();
   out.textContent = 'Nag-iisip ang AI assistant...';
+  let savedKey = '';
+  try { savedKey = localStorage.getItem('totooke_groq_key') || $('groqKey').value.trim() || ''; } catch (e) { savedKey = $('groqKey').value.trim(); }
   try {
-    const { data, error } = await sb.functions.invoke('groq-assist', { body: { question: q, snapshot: buildSnapshot() } });
+    const { data, error } = await sb.functions.invoke('groq-assist', { body: { question: q, snapshot: buildSnapshot(), groqKey: savedKey } });
     if (error) {
       let detail = error.message || String(error);
       try { const ctx = await error.context.json(); if (ctx && ctx.error) detail = ctx.error; } catch (e) {}
