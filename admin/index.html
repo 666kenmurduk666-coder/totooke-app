@@ -544,6 +544,25 @@ window.aiDraftForReport = async function (r) {
   } catch (e) {}
 };
 
+function ringGiftCode() {
+  if (!audioCtx) return;
+  try {
+    const t0 = audioCtx.currentTime;
+    for (let i = 0; i < 6; i++) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = (i % 2 === 0) ? 880 : 660;
+      const s = t0 + i * 0.16;
+      g.gain.setValueAtTime(0.001, s);
+      g.gain.exponentialRampToValueAtTime(0.22, s + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, s + 0.14);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(s); o.stop(s + 0.16);
+    }
+  } catch (e) {}
+}
+
 function subscribeReports() {
   if (repChannel) return;
   try {
@@ -559,6 +578,21 @@ function subscribeReports() {
         try { await loadAll(); } catch (e) {}
       })
       .subscribe();
+    try {
+      if (!window.__giftChannel) {
+        window.__giftChannel = sb.channel('totooke-gift-live')
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'totooke_gift_codes' }, async (payload) => {
+            const r = payload.new || {};
+            const usedNow = r.used_at && (Number(r.uses || 0) > 0);
+            if (!usedNow) return;
+            ringGiftCode();
+            try { if (window.Notification && Notification.permission === 'granted') new Notification('TotoOke: may gumamit ng gift code!', { body: String(r.code || '') + ' (' + String(r.days || '') + ' days)' }); } catch (e) {}
+            msg('May bagong gumamit ng gift code: ' + String(r.code || '') + ' (' + String(r.days || '') + ' days)');
+            try { await loadAll(); } catch (e) {}
+          })
+          .subscribe();
+      }
+    } catch (e) {}
   } catch (e) {}
 }
 
