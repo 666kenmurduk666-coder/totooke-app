@@ -1,0 +1,16 @@
+{
+    "version":  "totooke-1.9.1",
+    "app":  {
+                "versionCode":  11,
+                "versionName":  "1.9.1",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.1/TotoOke-Sakalam-1.9.1.apk",
+                "bytes":  25574267,
+                "sha256":  "b690c3bf00b2e2e42314e16dad21ad86e08a044af7fbbb8742286522684283b8",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/tag/v1.9.1",
+                "notes":  [
+                              "TotoOke Sakalam 1.9.1 - colorful Christmas UI",
+                              "OTA updates enabled - future versions will be offered in-app"
+                          ],
+                "minSdk":  23
+            }
+}
