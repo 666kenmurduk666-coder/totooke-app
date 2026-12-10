@@ -143,6 +143,7 @@
     <input id="giftDays" type="number" min="1" value="3" style="width:110px" placeholder="Days">
     <input id="giftQty" type="number" min="1" max="100" value="10" style="width:80px" placeholder="Dami" title="Dami ng codes na gagawin">
     <button id="genGiftBtn">Generate gift codes</button>
+    <button id="copyAllGiftBtn" class="secondary">Copy all unused codes</button>
     <span class="small">Para sa FB giveaway: gumawa ng maraming single-use codes, i-post ang mga code sa FB, sinumang unang mag-redeem ang makakakuha. Ang customer ay magta-type ng code sa Activate screen.</span>
   </div>
   <div style="overflow-x:auto">
@@ -599,6 +600,15 @@ $('aiQuestion').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('a
 $('alarmBtn').addEventListener('click', () => { ensureAudio(); beepAlarm(); msg('Alarm sound enabled sa device/browser na ito. Tutunog pag may bagong report (dapat bukas ang admin page).'); });
 $('notifBtn').addEventListener('click', async () => { try { const p = await Notification.requestPermission(); msg('Notification permission: ' + p); } catch (e) { msg('Notifications not supported dito.'); } });
 $('refreshBtn').addEventListener('click', () => loadAll().catch(e => msg('Error: ' + e.message)));
+$('copyAllGiftBtn').addEventListener('click', async () => {
+  const unused = gifts.filter(g => !g.used_by && !(Number(g.uses || 0) > 0));
+  if (!unused.length) { msg('Walang unused gift codes. Mag-generate muna.'); return; }
+  const text = unused.map(g => g.code).join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg(`Nakopya ${unused.length} unused gift code(s) sa clipboard. I-paste sa FB post mo bawat linya.`);
+  } catch (e) { msg('Hindi ma-copy ng browser na ito. I-copy nang mano-mano sa table.'); }
+});
 $('genGiftBtn').addEventListener('click', () => window.genGift());
 $('search').addEventListener('input', render);
 sb.auth.onAuthStateChange((_event, session) => { showSession(session); });
