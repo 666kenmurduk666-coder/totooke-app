@@ -1,18 +1,17 @@
 {
-    "version":  "totooke-1.9.10",
+    "version":  "totooke-1.9.11",
     "app":  {
-                "versionCode":  20,
-                "versionName":  "1.9.10",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.10/TotoOke-Sakalam-1.9.10.apk",
+                "versionCode":  21,
+                "versionName":  "1.9.11",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.11/TotoOke-Sakalam-1.9.11.apk",
                 "bytes":  25619410,
-                "sha256":  "cc0a59adbb852b2207e24d0a5065ccc55d650f9911dd9438024608a1559898e7",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.10",
+                "sha256":  "9a60ea02cdb1bc788e725ea38cc98b85aa3293aaa5b836103923f7058865eed5",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.11",
                 "notes":  [
-                              "Full-scan fixes: ticker now also appears on the Download screen from the very first launch",
-                              "Redeem-gift server fix (license code/sig) verified end-to-end",
-                              "Nature pack download reliability: longer read timeout for slow connections",
-                              "Legacy PIN license function disabled; Groq assistant now requires admin login",
-                              "allowBackup disabled (license prefs are not backed up)"
+                              "PRICE CHANGE: P100 now gives 30 days (was 7), P300 gives 90 days - GCash auto-activate updated on the server",
+                              "Admin approve buttons updated to 30d/90d and Extend is now +30d",
+                              "Ticker, popup and Activate screen now show the new prices (P100=30 araw, P300=90 araw)",
+                              "Includes 1.9.10 full-scan fixes: ticker on Download screen from first launch, nature download reliability, security hardening"
                           ],
                 "minSdk":  23
             }
