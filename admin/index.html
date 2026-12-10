@@ -158,6 +158,14 @@
     <tbody id="licBody"></tbody>
   </table>
   </div>
+
+  <h3>Seen devices (naka-install / nakabukas ng Activate)</h3>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Device</th><th>First seen</th><th>Last seen</th><th>App</th><th>Model</th><th>Android</th></tr></thead>
+    <tbody id="seenBody"></tbody>
+  </table>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -189,26 +197,30 @@ function newCode(expires) {
 function addDays(baseDate, days) { const d = new Date(baseDate); d.setDate(d.getDate() + days); return d; }
 function isoDate(d) { return d.toISOString().slice(0, 10); }
 
-let requests = [], licenses = [], gifts = [], reports = [];
+let requests = [], licenses = [], gifts = [], reports = [], seenDevices = [];
 
 async function loadAll(quiet) {
   if (!quiet) msg('Loading...');
-  const [r1, r2, r3, r4] = await Promise.all([
+  const [r1, r2, r3, r4, r5] = await Promise.all([
     sb.from('totooke_activation_requests').select('*').order('created_at', { ascending: false }).limit(100),
     sb.from('totooke_licenses').select('*').order('expires', { ascending: true }).limit(200),
     sb.from('totooke_gift_codes').select('*').order('created_at', { ascending: false }).limit(100),
     sb.from('totooke_reports').select('*').order('created_at', { ascending: false }).limit(50),
+    sb.from('totooke_seen_devices').select('*').order('last_seen', { ascending: false }).limit(100),
   ]);
   if (r1.error) throw r1.error;
   if (r2.error) throw r2.error;
   if (r3.error) throw r3.error;
   if (r4.error) throw r4.error;
+  if (r5.error) throw r5.error;
   requests = r1.data || [];
   licenses = r2.data || [];
   gifts = r3.data || [];
   reports = r4.data || [];
+  seenDevices = r5.data || [];
   render();
   renderReports();
+  renderSeen();
   renderCharts();
   if (!quiet) msg('');
 }
@@ -223,7 +235,7 @@ function render() {
   const sumDay = requests.filter(r => r.status === 'approved' && fmtDate(r.created_at) === todayStr).reduce((a, r) => a + amt(r), 0);
   const weekAgo = Date.now() - 7 * 86400000;
   const sumWeek = requests.filter(r => r.status === 'approved' && new Date(r.created_at).getTime() >= weekAgo).reduce((a, r) => a + amt(r), 0);
-  $('stats').textContent = `${requests.length} requests (${pending} pending) • ${licenses.length} licenses (${expiringSoon} expiring within 7 days) • ₱${sumDay} approved today • ₱${sumWeek} last 7 days`;
+  $('stats').textContent = `${requests.length} requests (${pending} pending) • ${licenses.length} licenses (${expiringSoon} expiring within 7 days) • ₱${sumDay} approved today • ₱${sumWeek} last 7 days • ${seenDevices.length} devices seen`;
 
   $('reqBody').innerHTML = requests.filter(r => match(r.device, r.gcash_ref, r.status)).map(r => `
     <tr>
@@ -419,6 +431,19 @@ function renderCharts() {
     mk('chartReq', 'Requests / day (14d)', reqS, '#7ee787');
     mk('chartRev', 'Approved pesos / day (14d)', revS, '#FFC857');
   } catch (e) {}
+}
+
+function renderSeen() {
+  const el = $('seenBody');
+  if (!el) return;
+  el.innerHTML = seenDevices.map(s => `<tr>
+    <td class="mono">${esc(String(s.device || '').slice(0, 8))}… <button class="secondary" onclick="copyText('${esc(s.device || '')}')">Copy</button></td>
+    <td>${esc(fmtDate(s.first_seen))}</td>
+    <td>${esc(fmtDate(s.last_seen))}</td>
+    <td>${esc(s.app_version || '')}</td>
+    <td>${esc(s.model || '')}</td>
+    <td>${esc(s.android_version || '')}</td>
+  </tr>`).join('') || '<tr><td colspan="6" class="small">Wala pang seen devices. Mag-register ang device pag binuksan ang Activate screen.</td></tr>';
 }
 
 function renderReports() {
