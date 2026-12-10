@@ -1,19 +1,16 @@
 {
-    "version":  "totooke-1.9.7",
+    "version":  "totooke-1.9.8",
     "app":  {
-                "versionCode":  17,
-                "versionName":  "1.9.7",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.7/TotoOke-Sakalam-1.9.7.apk",
+                "versionCode":  18,
+                "versionName":  "1.9.8",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.8/TotoOke-Sakalam-1.9.8.apk",
                 "bytes":  25619410,
-                "sha256":  "d6dc9c61ad8b9030d7ddbc109b38bd0a29bbe393d832530fa24bd0af77f50ce4",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.7",
+                "sha256":  "ce5361e241b028f64356bfeab7f3cc90acf96ae451c0a0449420d9b5167551cc",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.8",
                 "notes":  [
-                              "Thin scrolling ticker banner at the very top, visible on all screens (stage, song list, settings, download, Activate) with GCash info, gift-code hint and license countdown",
-                              "Expiry reminders: PAALALA banner text when 7 days or less remain, plus a once-a-day popup (every open on the last day) with renew button",
-                              "Gift code entry is now unmissable: big heading, clearer field and big REDEEM button on the Activate screen",
-                              "Customer error reports: SEND ERROR REPORT button in the app, admin sees it instantly with alarm sound/notification, AI assistant drafts a reply, customer reads it via CHECK REPLY NG SUPPORT (with spam/duplicate protection)",
-                              "Security hardening: signing-certificate check (re-signed copies lock), debugger/waitingForDebugger block, FLAG_SECURE on Activate screen, modified-device warning in ticker",
-                              "Philippines Nature fullscreen background remains default (falls, El Nido, Chocolate Hills, Banaue, Mayon, reef), Pacman and Song video via the BG cycle button"
+                              "Seen devices tracking: pag binuksan ang TotoOke Activate, nare-register ang device sa admin (app version, phone model, Android version, first/last seen)",
+                              "Customer error reports now include device model + Android version so the admin can see the customer setup at a glance",
+                              "Everything in 1.9.7 remains: thin ticker banner on all screens, expiry popup reminders, big gift-code box, reports with alarm + AI draft, security checks"
                           ],
                 "minSdk":  23
             }
