@@ -1,14 +1,14 @@
 {
-    "version":  "totooke-1.9.15",
+    "version":  "totooke-1.9.16",
     "app":  {
-                "versionCode":  25,
-                "versionName":  "1.9.15",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.15/TotoOke-Sakalam-1.9.15.apk",
-                "bytes":  25619410,
-                "sha256":  "6023f9d1aad2ad045cceb42d816ffc63fea80d31bd92a6afb97ae7287d2c6e24",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.15",
+                "versionCode":  26,
+                "versionName":  "1.9.16",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.16/TotoOke-Sakalam-1.9.16.apk",
+                "bytes":  26401746,
+                "sha256":  "fe6488ccb19d7b6b9c0d6f1f03cdc2cb331b97b706de9d75aee48a8770aad912",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.16",
                 "notes":  [
-                              "Fix: NUMBER keypad panel no longer auto-closes after 10 seconds - after a song ends, the keypad stays so you can type the next song code right away. Other panels (search/favorites/history/queue/controls) still auto-hide after 10 seconds."
+                              "Christmas update!"
                           ],
                 "minSdk":  23
             }
