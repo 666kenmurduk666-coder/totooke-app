@@ -1,17 +1,16 @@
 {
-    "version":  "totooke-1.9.11",
+    "version":  "totooke-1.9.12",
     "app":  {
-                "versionCode":  21,
-                "versionName":  "1.9.11",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.11/TotoOke-Sakalam-1.9.11.apk",
+                "versionCode":  22,
+                "versionName":  "1.9.12",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.12/TotoOke-Sakalam-1.9.12.apk",
                 "bytes":  25619410,
-                "sha256":  "9a60ea02cdb1bc788e725ea38cc98b85aa3293aaa5b836103923f7058865eed5",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.11",
+                "sha256":  "ebc5012e30ce2486c720bd8b5152e94ae7c598e963190a6254fa6cee8a1551aa",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.12",
                 "notes":  [
-                              "PRICE CHANGE: P100 now gives 30 days (was 7), P300 gives 90 days - GCash auto-activate updated on the server",
-                              "Admin approve buttons updated to 30d/90d and Extend is now +30d",
-                              "Ticker, popup and Activate screen now show the new prices (P100=30 araw, P300=90 araw)",
-                              "Includes 1.9.10 full-scan fixes: ticker on Download screen from first launch, nature download reliability, security hardening"
+                              "Pricing correction: P300 now gives 120 days (4 months), P100 gives 30 days",
+                              "Server auto-activate updated (verified: P300 -\u003e +120 days, expires 2027-04-09 from Dec 10)",
+                              "Admin Approve 120d button; ticker/popup/Activate texts updated to P300=120 araw"
                           ],
                 "minSdk":  23
             }
