@@ -86,6 +86,12 @@
   </div>
   <div id="stats" class="sub" style="margin-top:10px"></div>
 
+  <h3>Trends (last 14 days)</h3>
+  <div class="row" style="align-items:flex-start">
+    <div id="chartReq" style="flex:1;min-width:280px"></div>
+    <div id="chartRev" style="flex:1;min-width:280px"></div>
+  </div>
+
   <h3>AI Assistant (Groq)</h3>
   <div class="row" style="margin-bottom:8px">
     <input id="groqKey" class="grow" type="password" autocomplete="off" placeholder="I-paste ang Groq API key dito (lagayan ng key)">
@@ -156,6 +162,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.54.1/dist/apexcharts.min.js"></script>
 <script>
 const SUPABASE_URL = 'https://iapcwskugqfiupgfynqx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_WZPtHsshsDpKhFLjC_MDNQ_wG_hsV1j';
@@ -202,6 +209,7 @@ async function loadAll(quiet) {
   reports = r4.data || [];
   render();
   renderReports();
+  renderCharts();
   if (!quiet) msg('');
 }
 
@@ -386,6 +394,32 @@ window.askGroq = async function (fixedQuestion) {
     out.textContent = data.answer;
   } catch (e) { out.textContent = 'AI error: ' + ((e && e.message) || e); }
 };
+
+function renderCharts() {
+  if (!window.ApexCharts) return;
+  try {
+    const days = [];
+    for (let i = 13; i >= 0; i--) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    const reqS = days.map(ds => requests.filter(r => fmtDate(r.created_at) === ds).length);
+    const revS = days.map(ds => requests.filter(r => r.status === 'approved' && fmtDate(r.created_at) === ds).reduce((a, r) => a + Number(r.amount || 0), 0));
+    const mk = (id, title, data, color) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = '';
+      new ApexCharts(el, {
+        chart: { type: 'bar', height: 220, foreColor: '#9fb3c8', toolbar: { show: false }, animations: { enabled: false } },
+        title: { text: title, style: { color: '#e6edf3', fontSize: '14px' } },
+        series: [{ name: title, data }],
+        xaxis: { categories: days.map(d => d.slice(5)) },
+        colors: [color],
+        grid: { borderColor: '#26313d' },
+        dataLabels: { enabled: false },
+      }).render();
+    };
+    mk('chartReq', 'Requests / day (14d)', reqS, '#7ee787');
+    mk('chartRev', 'Approved pesos / day (14d)', revS, '#FFC857');
+  } catch (e) {}
+}
 
 function renderReports() {
   const el = $('repBody');
