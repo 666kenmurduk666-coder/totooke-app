@@ -1,16 +1,18 @@
 {
-    "version":  "totooke-1.9.8",
+    "version":  "totooke-1.9.9",
     "app":  {
-                "versionCode":  18,
-                "versionName":  "1.9.8",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.8/TotoOke-Sakalam-1.9.8.apk",
+                "versionCode":  19,
+                "versionName":  "1.9.9",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.9/TotoOke-Sakalam-1.9.9.apk",
                 "bytes":  25619410,
-                "sha256":  "ce5361e241b028f64356bfeab7f3cc90acf96ae451c0a0449420d9b5167551cc",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.8",
+                "sha256":  "2dd60ffd7bb47da10ab781d009fc06955fbdc0296c1cc349c0e81fbf574269fd",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.9",
                 "notes":  [
-                              "Seen devices tracking: pag binuksan ang TotoOke Activate, nare-register ang device sa admin (app version, phone model, Android version, first/last seen)",
-                              "Customer error reports now include device model + Android version so the admin can see the customer setup at a glance",
-                              "Everything in 1.9.7 remains: thin ticker banner on all screens, expiry popup reminders, big gift-code box, reports with alarm + AI draft, security checks"
+                              "No more free trial: fresh installs go straight to the Activate screen (gift code or GCash) - perfect for FB giveaway codes",
+                              "In-app Nature Videos download: tap DOWNLOAD NATURE VIDEOS PACK on the Activate screen and the Philippines nature pack (37MB) downloads and installs itself",
+                              "Update reminder in the ticker: MAY BAGONG UPDATE shows at the top on every screen so customers are not disturbed while singing",
+                              "allowBackup disabled for license data protection",
+                              "Includes everything from 1.9.7/1.9.8: thin top ticker everywhere, expiry popup reminders, big gift-code box, error reports with alarm + AI draft + spam protection, seen devices, security checks"
                           ],
                 "minSdk":  23
             }
