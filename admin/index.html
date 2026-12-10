@@ -248,8 +248,8 @@ function render() {
       <td>${pill(r.status)}</td>
       <td>
         ${r.status === 'pending' ? `
-          <button onclick="approve(${r.id}, 7)">Approve 7d</button>
-          <button class="secondary" onclick="approve(${r.id}, 30)">Approve 30d</button>
+          <button onclick="approve(${r.id}, 30)">Approve 30d</button>
+          <button class="secondary" onclick="approve(${r.id}, 90)">Approve 90d</button>
           <button class="danger" onclick="rejectReq(${r.id})">Reject</button>` : (r.status === 'approved' ? `<span class="small">see license below</span>` : '')}
       </td>
     </tr>`).join('') || '<tr><td colspan="6" class="small">No requests.</td></tr>';
@@ -261,7 +261,7 @@ function render() {
       <td>${licensePill(l.expires)}</td>
       <td>
         <button class="secondary" onclick="copyText('${esc(l.device)}')">Copy device</button>
-        <button class="secondary" onclick="extendLic('${esc(l.device)}')">Extend +7d</button>
+        <button class="secondary" onclick="extendLic('${esc(l.device)}')">Extend +30d</button>
         <button class="danger" onclick="revokeLic('${esc(l.device)}')">Revoke</button>
       </td>
     </tr>`).join('') || '<tr><td colspan="4" class="small">No licenses yet.</td></tr>';
@@ -320,8 +320,8 @@ window.rejectReq = async function (id) {
 window.extendLic = async function (device) {
   try {
     msg('Extending...');
-    await upsertLicense(device, 7);
-    msg('Extended by 7 days.');
+    await upsertLicense(device, 30);
+    msg('Extended by 30 days.');
     await loadAll();
   } catch (e) { msg('Error: ' + (e.message || e)); }
 };
