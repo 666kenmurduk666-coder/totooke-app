@@ -1,18 +1,18 @@
 {
-    "version":  "totooke-1.9.9",
+    "version":  "totooke-1.9.10",
     "app":  {
-                "versionCode":  19,
-                "versionName":  "1.9.9",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.9/TotoOke-Sakalam-1.9.9.apk",
+                "versionCode":  20,
+                "versionName":  "1.9.10",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.10/TotoOke-Sakalam-1.9.10.apk",
                 "bytes":  25619410,
-                "sha256":  "2dd60ffd7bb47da10ab781d009fc06955fbdc0296c1cc349c0e81fbf574269fd",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.9",
+                "sha256":  "cc0a59adbb852b2207e24d0a5065ccc55d650f9911dd9438024608a1559898e7",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.10",
                 "notes":  [
-                              "No more free trial: fresh installs go straight to the Activate screen (gift code or GCash) - perfect for FB giveaway codes",
-                              "In-app Nature Videos download: tap DOWNLOAD NATURE VIDEOS PACK on the Activate screen and the Philippines nature pack (37MB) downloads and installs itself",
-                              "Update reminder in the ticker: MAY BAGONG UPDATE shows at the top on every screen so customers are not disturbed while singing",
-                              "allowBackup disabled for license data protection",
-                              "Includes everything from 1.9.7/1.9.8: thin top ticker everywhere, expiry popup reminders, big gift-code box, error reports with alarm + AI draft + spam protection, seen devices, security checks"
+                              "Full-scan fixes: ticker now also appears on the Download screen from the very first launch",
+                              "Redeem-gift server fix (license code/sig) verified end-to-end",
+                              "Nature pack download reliability: longer read timeout for slow connections",
+                              "Legacy PIN license function disabled; Groq assistant now requires admin login",
+                              "allowBackup disabled (license prefs are not backed up)"
                           ],
                 "minSdk":  23
             }
