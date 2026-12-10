@@ -104,6 +104,13 @@
   <div id="aiOut" style="white-space:pre-wrap; min-height:20px; font-size:14px"></div>
   <div class="small" style="margin-top:6px">Note: Hindi nao-verify ng AI ang GCash payment (walang GCash API). Nasa Supabase secrets lang ang Groq key — wala sa website/APK. Kung “wala pang Groq key” ang lumabas, i-set muna ng boss ang secret sa Supabase Dashboard.</div>
 
+  <h3>Palitan ang admin password</h3>
+  <div class="row" style="margin-bottom:8px">
+    <input id="newPass" class="grow" type="password" autocomplete="new-password" placeholder="Bagong password (minimum 8 characters)">
+    <button id="chgPassBtn" class="secondary">Palitan password</button>
+  </div>
+  <div class="small" style="margin-bottom:8px">Gamit ang kasalukuyang active login mo. Pag napalitan, yun na ang gagamitin sa susunod na login. I-save sa password manager/phone notes.</div>
+
   <h3>Customer error reports</h3>
   <div class="row" style="margin-bottom:8px">
     <button id="alarmBtn" class="secondary">I-enable ang alarm sound</button>
@@ -177,8 +184,8 @@ function isoDate(d) { return d.toISOString().slice(0, 10); }
 
 let requests = [], licenses = [], gifts = [], reports = [];
 
-async function loadAll() {
-  msg('Loading...');
+async function loadAll(quiet) {
+  if (!quiet) msg('Loading...');
   const [r1, r2, r3, r4] = await Promise.all([
     sb.from('totooke_activation_requests').select('*').order('created_at', { ascending: false }).limit(100),
     sb.from('totooke_licenses').select('*').order('expires', { ascending: true }).limit(200),
@@ -195,7 +202,7 @@ async function loadAll() {
   reports = r4.data || [];
   render();
   renderReports();
-  msg('');
+  if (!quiet) msg('');
 }
 
 function render() {
@@ -203,7 +210,12 @@ function render() {
   const match = (...vals) => !q || vals.join(' ').toLowerCase().includes(q);
   const pending = requests.filter(r => r.status === 'pending').length;
   const expiringSoon = licenses.filter(l => { const d = daysLeft(l.expires); return !isNaN(d) && d >= 0 && d <= 7; }).length;
-  $('stats').textContent = `${requests.length} requests (${pending} pending) • ${licenses.length} licenses (${expiringSoon} expiring within 7 days)`;
+  const amt = (r) => Number(r.amount || 0);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const sumDay = requests.filter(r => r.status === 'approved' && fmtDate(r.created_at) === todayStr).reduce((a, r) => a + amt(r), 0);
+  const weekAgo = Date.now() - 7 * 86400000;
+  const sumWeek = requests.filter(r => r.status === 'approved' && new Date(r.created_at).getTime() >= weekAgo).reduce((a, r) => a + amt(r), 0);
+  $('stats').textContent = `${requests.length} requests (${pending} pending) • ${licenses.length} licenses (${expiringSoon} expiring within 7 days) • ₱${sumDay} approved today • ₱${sumWeek} last 7 days`;
 
   $('reqBody').innerHTML = requests.filter(r => match(r.device, r.gcash_ref, r.status)).map(r => `
     <tr>
@@ -226,6 +238,7 @@ function render() {
       <td class="mono">${esc(l.code || '')}</td>
       <td>${licensePill(l.expires)}</td>
       <td>
+        <button class="secondary" onclick="copyText('${esc(l.device)}')">Copy device</button>
         <button class="secondary" onclick="extendLic('${esc(l.device)}')">Extend +7d</button>
         <button class="danger" onclick="revokeLic('${esc(l.device)}')">Revoke</button>
       </td>
@@ -237,7 +250,7 @@ function render() {
       <td>${esc(g.days)} days</td>
       <td>${g.used_by ? pill('approved', 'USED') : pill('pending', 'UNUSED')}</td>
       <td class="mono">${esc(g.used_by || '')}${g.used_at ? '<br><span class="small">' + esc(fmtDate(g.used_at)) + '</span>' : ''}</td>
-      <td>${g.used_by ? '' : `<button class="danger" onclick="delGift('${esc(g.code)}')">Delete</button>`}</td>
+      <td><button class="secondary" onclick="copyText('${esc(g.code)}')">Copy</button> ${g.used_by ? '' : `<button class="danger" onclick="delGift('${esc(g.code)}')">Delete</button>`}</td>
     </tr>`).join('') || '<tr><td colspan="5" class="small">No gift codes yet.</td></tr>';
 }
 
@@ -393,6 +406,12 @@ function renderReports() {
   }).join('') || '<tr><td colspan="6" class="small">Walang reports.</td></tr>';
 }
 
+window.copyText = function (t) {
+  try {
+    navigator.clipboard.writeText(String(t)).then(() => msg('Nakopya: ' + String(t).slice(0, 48)), () => msg('Hindi ma-copy dito; i-tap nang matagal para kopyahin.'));
+  } catch (e) { msg('Hindi ma-copy dito sa browser na ito.'); }
+};
+
 window.postReply = async function (id) {
   const txt = (($('reply-' + id) || {}).value || '').trim();
   if (!txt) { msg('Maglagay muna ng reply text.'); return; }
@@ -479,6 +498,9 @@ async function showSession(session) {
   if (loggedIn) {
     $('whoami').textContent = session.user.email || '';
     try { await loadAll(); subscribeReports(); } catch (e) { msg('Load error: ' + (e.message || e)); }
+    if (!window.__totookeRefresh) {
+      window.__totookeRefresh = setInterval(() => { if (document.visibilityState === 'visible') loadAll(true).catch(() => {}); }, 60000);
+    }
   }
 }
 
@@ -490,6 +512,17 @@ $('loginBtn').addEventListener('click', async () => {
 });
 $('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); });
+$('chgPassBtn').addEventListener('click', async () => {
+  const v = $('newPass').value;
+  if (!v || v.length < 8) { msg('Maglagay ng bagong password na minimum 8 characters.'); return; }
+  msg('Pinapalitan ang password...');
+  try {
+    const { error } = await sb.auth.updateUser({ password: v });
+    if (error) throw error;
+    $('newPass').value = '';
+    msg('Password napalitan na. Gamitin ang bago sa susunod na login.');
+  } catch (e) { msg('Error: ' + ((e && e.message) || e)); }
+});
 $('aiSummaryBtn').addEventListener('click', () => window.askGroq('Buod ng activation requests at licenses ngayon, i-flag ang kahina-hinala.'));
 $('aiAskBtn').addEventListener('click', () => window.askGroq());
 $('aiQuestion').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('aiAskBtn').click(); });
