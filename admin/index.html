@@ -63,6 +63,19 @@
   </table>
   </div>
 
+  <h3>Gift codes</h3>
+  <div class="row" style="margin-bottom:8px">
+    <input id="giftDays" type="number" min="1" value="3" style="width:110px" placeholder="Days">
+    <button id="genGiftBtn">Generate gift code</button>
+    <span class="small">I-send ang code sa friend; i-input nila sa TotoOke Activate screen.</span>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Code</th><th>Days</th><th>Status</th><th>Used by</th><th></th></tr></thead>
+    <tbody id="giftBody"></tbody>
+  </table>
+  </div>
+
   <h3>Licenses</h3>
   <div style="overflow-x:auto">
   <table>
@@ -99,18 +112,21 @@ function newCode(expires) {
 function addDays(baseDate, days) { const d = new Date(baseDate); d.setDate(d.getDate() + days); return d; }
 function isoDate(d) { return d.toISOString().slice(0, 10); }
 
-let requests = [], licenses = [];
+let requests = [], licenses = [], gifts = [];
 
 async function loadAll() {
   msg('Loading...');
-  const [r1, r2] = await Promise.all([
+  const [r1, r2, r3] = await Promise.all([
     sb.from('totooke_activation_requests').select('*').order('created_at', { ascending: false }).limit(100),
     sb.from('totooke_licenses').select('*').order('expires', { ascending: true }).limit(200),
+    sb.from('totooke_gift_codes').select('*').order('created_at', { ascending: false }).limit(100),
   ]);
   if (r1.error) throw r1.error;
   if (r2.error) throw r2.error;
+  if (r3.error) throw r3.error;
   requests = r1.data || [];
   licenses = r2.data || [];
+  gifts = r3.data || [];
   render();
   msg('');
 }
@@ -147,6 +163,15 @@ function render() {
         <button class="danger" onclick="revokeLic('${esc(l.device)}')">Revoke</button>
       </td>
     </tr>`).join('') || '<tr><td colspan="4" class="small">No licenses yet.</td></tr>';
+
+  $('giftBody').innerHTML = gifts.filter(g => match(g.code, g.used_by, g.days)).map(g => `
+    <tr>
+      <td class="mono">${esc(g.code)}</td>
+      <td>${esc(g.days)} days</td>
+      <td>${g.used_by ? pill('approved', 'USED') : pill('pending', 'UNUSED')}</td>
+      <td class="mono">${esc(g.used_by || '')}${g.used_at ? '<br><span class="small">' + esc(fmtDate(g.used_at)) + '</span>' : ''}</td>
+      <td>${g.used_by ? '' : `<button class="danger" onclick="delGift('${esc(g.code)}')">Delete</button>`}</td>
+    </tr>`).join('') || '<tr><td colspan="5" class="small">No gift codes yet.</td></tr>';
 }
 
 async function upsertLicense(device, days) {
@@ -209,6 +234,24 @@ window.revokeLic = async function (device) {
   } catch (e) { msg('Error: ' + (e.message || e)); }
 };
 
+window.genGift = async function () {
+  const days = parseInt($('giftDays').value || '3', 10);
+  if (!(days > 0)) { msg('Enter valid days'); return; }
+  const code = 'GIFT-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+  const { error } = await sb.from('totooke_gift_codes').insert({ code, days });
+  if (error) { msg('Error: ' + error.message); return; }
+  msg(`Gift code created: ${code} (${days} days) - i-send sa friend mo.`);
+  await loadAll();
+};
+
+window.delGift = async function (code) {
+  if (!confirm('Delete this unused gift code?')) return;
+  const { error } = await sb.from('totooke_gift_codes').delete().eq('code', code);
+  if (error) { msg('Error: ' + error.message); return; }
+  msg('Gift code deleted.');
+  await loadAll();
+};
+
 async function showSession(session) {
   const loggedIn = !!session;
   $('loginCard').classList.toggle('hidden', loggedIn);
@@ -228,6 +271,7 @@ $('loginBtn').addEventListener('click', async () => {
 $('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); });
 $('refreshBtn').addEventListener('click', () => loadAll().catch(e => msg('Error: ' + e.message)));
+$('genGiftBtn').addEventListener('click', () => window.genGift());
 $('search').addEventListener('input', render);
 sb.auth.onAuthStateChange((_event, session) => { showSession(session); });
 sb.auth.getSession().then(({ data }) => showSession(data.session));
