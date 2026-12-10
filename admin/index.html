@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TotoOke Admin</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #101418; color: #e6edf3; margin: 0; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #9fb3c8; font-size: 13px; margin-bottom: 16px; }
+  .card { background: #171d24; border: 1px solid #26313d; border-radius: 10px; padding: 16px; margin: 14px 0; }
+  input, button { font-size: 15px; padding: 9px 12px; border-radius: 8px; border: 1px solid #33404e; background: #0d1117; color: #e6edf3; }
+  button { background: #1f6f43; border-color: #1f6f43; cursor: pointer; font-weight: 600; }
+  button.secondary { background: #26313d; border-color: #33404e; }
+  button.danger { background: #8b2e2e; border-color: #8b2e2e; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #26313d; vertical-align: top; }
+  th { color: #9fb3c8; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .pending { background: #5c4a12; color: #ffd66e; }
+  .approved { background: #123d24; color: #7ee787; }
+  .rejected { background: #3d1616; color: #ff9d9d; }
+  .expired { background: #3d1616; color: #ff9d9d; }
+  .soon { background: #5c4a12; color: #ffd66e; }
+  .valid { background: #123d24; color: #7ee787; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; }
+  #msg { min-height: 20px; color: #ffd66e; font-size: 14px; }
+  .small { font-size: 12px; color: #9fb3c8; }
+  .hidden { display: none; }
+  .mono { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>TotoOke Admin</h1>
+<div class="sub">Monitor activation requests and licenses. Login required (Supabase Auth).</div>
+<div id="msg"></div>
+
+<div id="loginCard" class="card">
+  <div class="row">
+    <input id="email" class="grow" type="email" placeholder="Admin email" autocomplete="username">
+    <input id="password" class="grow" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="loginBtn">Login</button>
+  </div>
+  <div class="small" style="margin-top:8px">Account is created by the owner in Supabase Dashboard (Authentication &rarr; Users). Public sign-up should be disabled.</div>
+</div>
+
+<div id="appCard" class="card hidden">
+  <div class="row">
+    <strong id="whoami" class="grow"></strong>
+    <input id="search" class="grow" type="search" placeholder="Search device / GCash ref / code">
+    <button id="refreshBtn" class="secondary">Refresh</button>
+    <button id="logoutBtn" class="secondary">Logout</button>
+  </div>
+  <div id="stats" class="sub" style="margin-top:10px"></div>
+
+  <h3>Activation requests</h3>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>When</th><th>Device</th><th>GCash ref</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="reqBody"></tbody>
+  </table>
+  </div>
+
+  <h3>Licenses</h3>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Device</th><th>Code</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="licBody"></tbody>
+  </table>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://iapcwskugqfiupgfynqx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_WZPtHsshsDpKhFLjC_MDNQ_wG_hsV1j';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = (id) => document.getElementById(id);
+const msg = (t) => { $('msg').textContent = t || ''; };
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(iso) { return iso ? String(iso).slice(0, 10) : ''; }
+function daysLeft(exp) { const t = new Date(fmtDate(exp) + 'T23:59:59'); return Math.ceil((t - new Date()) / 86400000); }
+function pill(status, label) { return `<span class="pill ${esc(status)}">${esc(label || status)}</span>`; }
+function licensePill(exp) {
+  const d = daysLeft(exp);
+  if (isNaN(d)) return pill('pending', exp || '?');
+  if (d < 0) return pill('expired', fmtDate(exp) + ' EXPIRED');
+  if (d <= 7) return pill('soon', fmtDate(exp) + ` (${d}d left)`);
+  return pill('valid', fmtDate(exp) + ` (${d}d left)`);
+}
+function newCode(expires) {
+  const ymd = fmtDate(expires).replaceAll('-', '');
+  const r = Math.random().toString(16).slice(2, 6).toUpperCase();
+  return `TOTO-${ymd}-${r}`;
+}
+function addDays(baseDate, days) { const d = new Date(baseDate); d.setDate(d.getDate() + days); return d; }
+function isoDate(d) { return d.toISOString().slice(0, 10); }
+
+let requests = [], licenses = [];
+
+async function loadAll() {
+  msg('Loading...');
+  const [r1, r2] = await Promise.all([
+    sb.from('totooke_activation_requests').select('*').order('created_at', { ascending: false }).limit(100),
+    sb.from('totooke_licenses').select('*').order('expires', { ascending: true }).limit(200),
+  ]);
+  if (r1.error) throw r1.error;
+  if (r2.error) throw r2.error;
+  requests = r1.data || [];
+  licenses = r2.data || [];
+  render();
+  msg('');
+}
+
+function render() {
+  const q = ($('search').value || '').toLowerCase();
+  const match = (...vals) => !q || vals.join(' ').toLowerCase().includes(q);
+  const pending = requests.filter(r => r.status === 'pending').length;
+  const expiringSoon = licenses.filter(l => { const d = daysLeft(l.expires); return !isNaN(d) && d >= 0 && d <= 7; }).length;
+  $('stats').textContent = `${requests.length} requests (${pending} pending) • ${licenses.length} licenses (${expiringSoon} expiring within 7 days)`;
+
+  $('reqBody').innerHTML = requests.filter(r => match(r.device, r.gcash_ref, r.status)).map(r => `
+    <tr>
+      <td>${esc(fmtDate(r.created_at))}</td>
+      <td class="mono">${esc(r.device || '')}</td>
+      <td class="mono">${esc(r.gcash_ref || '')}</td>
+      <td>${esc(r.amount ?? '')}</td>
+      <td>${pill(r.status)}</td>
+      <td>
+        ${r.status === 'pending' ? `
+          <button onclick="approve(${r.id}, 7)">Approve 7d</button>
+          <button class="secondary" onclick="approve(${r.id}, 30)">Approve 30d</button>
+          <button class="danger" onclick="rejectReq(${r.id})">Reject</button>` : (r.status === 'approved' ? `<span class="small">see license below</span>` : '')}
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" class="small">No requests.</td></tr>';
+
+  $('licBody').innerHTML = licenses.filter(l => match(l.device, l.code, l.expires)).map(l => `
+    <tr>
+      <td class="mono">${esc(l.device || '')}</td>
+      <td class="mono">${esc(l.code || '')}</td>
+      <td>${licensePill(l.expires)}</td>
+      <td>
+        <button class="secondary" onclick="extendLic('${esc(l.device)}')">Extend +7d</button>
+        <button class="danger" onclick="revokeLic('${esc(l.device)}')">Revoke</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="4" class="small">No licenses yet.</td></tr>';
+}
+
+async function upsertLicense(device, days) {
+  const now = new Date();
+  const { data: existing } = await sb.from('totooke_licenses').select('*').eq('device', device).maybeSingle();
+  let base = now;
+  if (existing && existing.expires) {
+    const cur = new Date(fmtDate(existing.expires) + 'T00:00:00');
+    if (cur > base) base = cur;
+  }
+  const expires = isoDate(addDays(base, days));
+  const code = newCode(expires);
+  const sig = code; // placeholder until Android verifies RSA sig; visibility is governed by device+expiry row
+  const { error } = await sb.from('totooke_licenses').upsert(
+    { device, code, expires, sig, updated_at: new Date().toISOString() },
+    { onConflict: 'device' }
+  );
+  if (error) throw error;
+  return expires;
+}
+
+window.approve = async function (id, days) {
+  try {
+    msg('Approving...');
+    const req = requests.find(r => r.id === id);
+    if (!req) throw new Error('Request not found');
+    await upsertLicense(req.device, days);
+    const { error } = await sb.from('totooke_activation_requests').update({ status: 'approved', decided_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+    msg('Approved. The device will be VALID on its next status check in the app.');
+    await loadAll();
+  } catch (e) { msg('Error: ' + (e.message || e)); }
+};
+
+window.rejectReq = async function (id) {
+  try {
+    const { error } = await sb.from('totooke_activation_requests').update({ status: 'rejected', decided_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+    msg('Request rejected.');
+    await loadAll();
+  } catch (e) { msg('Error: ' + (e.message || e)); }
+};
+
+window.extendLic = async function (device) {
+  try {
+    msg('Extending...');
+    await upsertLicense(device, 7);
+    msg('Extended by 7 days.');
+    await loadAll();
+  } catch (e) { msg('Error: ' + (e.message || e)); }
+};
+
+window.revokeLic = async function (device) {
+  if (!confirm('Revoke (delete) license for this device?')) return;
+  try {
+    const { error } = await sb.from('totooke_licenses').delete().eq('device', device);
+    if (error) throw error;
+    msg('License revoked.');
+    await loadAll();
+  } catch (e) { msg('Error: ' + (e.message || e)); }
+};
+
+async function showSession(session) {
+  const loggedIn = !!session;
+  $('loginCard').classList.toggle('hidden', loggedIn);
+  $('appCard').classList.toggle('hidden', !loggedIn);
+  if (loggedIn) {
+    $('whoami').textContent = session.user.email || '';
+    try { await loadAll(); } catch (e) { msg('Load error: ' + (e.message || e)); }
+  }
+}
+
+$('loginBtn').addEventListener('click', async () => {
+  msg('Logging in...');
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+  if (error) { msg('Login failed: ' + error.message); return; }
+  msg('');
+});
+$('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); });
+$('refreshBtn').addEventListener('click', () => loadAll().catch(e => msg('Error: ' + e.message)));
+$('search').addEventListener('input', render);
+sb.auth.onAuthStateChange((_event, session) => { showSession(session); });
+sb.auth.getSession().then(({ data }) => showSession(data.session));
+</script>
+</body>
+</html>
