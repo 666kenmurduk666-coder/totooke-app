@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TotoOke Admin</title>
+<meta name="theme-color" content="#101418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TotoOke">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   body { font-family: system-ui, sans-serif; background: #101418; color: #e6edf3; margin: 0; padding: 20px; }
   h1 { font-size: 20px; margin: 0 0 4px; }
@@ -30,11 +38,19 @@
   .small { font-size: 12px; color: #9fb3c8; }
   .hidden { display: none; }
   .mono { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
+  a { color: #7ee787; }
+  .qrbox { background: #fff; padding: 10px; border-radius: 10px; width: 168px; height: 168px; display: flex; align-items: center; justify-content: center; }
+  .qrbox img, .qrbox canvas { max-width: 148px; max-height: 148px; }
+  .qrcap { width: 188px; margin-top: 6px; text-align: center; }
 </style>
 </head>
 <body>
 <h1>TotoOke Admin</h1>
 <div class="sub">Monitor activation requests and licenses. Login required (Supabase Auth).</div>
+<div class="row" style="margin-bottom:10px">
+  <button id="installBtn" class="secondary">Install admin app</button>
+  <span class="small">Phone: i-Add to Home Screen para parang app (Android Chrome: menu &rarr; Install app; iPhone Safari: Share &rarr; Add to Home Screen).</span>
+</div>
 <div id="msg"></div>
 
 <div id="loginCard" class="card">
@@ -44,6 +60,21 @@
     <button id="loginBtn">Login</button>
   </div>
   <div class="small" style="margin-top:8px">Account is created by the owner in Supabase Dashboard (Authentication &rarr; Users). Public sign-up should be disabled.</div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Share / Download</h3>
+  <div class="row" style="align-items:flex-start">
+    <div>
+      <div id="qrApp" class="qrbox"></div>
+      <div class="small qrcap">I-scan para i-download ang <b>TotoOke app</b><br><a href="https://github.com/666kenmurduk666-coder/totooke-app/releases/latest" target="_blank" rel="noopener">GitHub releases (latest)</a></div>
+    </div>
+    <div>
+      <div id="qrAdmin" class="qrbox"></div>
+      <div class="small qrcap">I-scan para buksan ang <b>TotoOke Admin</b> sa phone<br><a href="https://totooke-app-admin.vercel.app/" target="_blank" rel="noopener">totooke-app-admin.vercel.app</a></div>
+    </div>
+  </div>
+  <div class="small" style="margin-top:8px">Tip: i-scan ang Admin QR gamit ang phone camera, mag-login, tapos i-Add to Home Screen para one-tap na ang pag-monitor kahit nasa malayo.</div>
 </div>
 
 <div id="appCard" class="card hidden">
@@ -86,6 +117,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="qrcode.min.js"></script>
 <script>
 const SUPABASE_URL = 'https://iapcwskugqfiupgfynqx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_WZPtHsshsDpKhFLjC_MDNQ_wG_hsV1j';
@@ -275,6 +307,44 @@ $('genGiftBtn').addEventListener('click', () => window.genGift());
 $('search').addEventListener('input', render);
 sb.auth.onAuthStateChange((_event, session) => { showSession(session); });
 sb.auth.getSession().then(({ data }) => showSession(data.session));
+</script>
+<script>
+// PWA install + QR codes + service worker (works on Vercel and GitHub Pages)
+(function () {
+  try {
+    var APP_URL = 'https://github.com/666kenmurduk666-coder/totooke-app/releases/latest';
+    var ADMIN_URL = 'https://totooke-app-admin.vercel.app/';
+    if (window.QRCode) {
+      new QRCode(document.getElementById('qrApp'), { text: APP_URL, width: 148, height: 148, correctLevel: QRCode.CorrectLevel.M });
+      new QRCode(document.getElementById('qrAdmin'), { text: ADMIN_URL, width: 148, height: 148, correctLevel: QRCode.CorrectLevel.M });
+    }
+  } catch (e) { /* QR is optional; links below still work */ }
+
+  var deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+  });
+  var installBtn = document.getElementById('installBtn');
+  if (installBtn) {
+    installBtn.addEventListener('click', async function () {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        try { await deferredInstall.userChoice; } catch (e) {}
+        deferredInstall = null;
+      } else {
+        alert('Para i-install ang TotoOke Admin:\n\nAndroid Chrome: menu (3 tuldok) -> Install app / Add to Home screen.\niPhone Safari: Share -> Add to Home Screen.\nPC Chrome: install icon sa address bar.');
+      }
+    });
+  }
+  window.addEventListener('appinstalled', function () { deferredInstall = null; });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
 </script>
 </body>
 </html>
