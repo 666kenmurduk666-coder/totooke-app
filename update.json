@@ -1,16 +1,16 @@
 {
-    "version":  "totooke-1.9.13",
+    "version":  "totooke-1.9.14",
     "app":  {
-                "versionCode":  23,
-                "versionName":  "1.9.13",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.13/TotoOke-Sakalam-1.9.13.apk",
+                "versionCode":  24,
+                "versionName":  "1.9.14",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.14/TotoOke-Sakalam-1.9.14.apk",
                 "bytes":  25619410,
-                "sha256":  "e13d0ab4ff3c6638365af4060a6bfd1510d800365d13b03575c9cc15c8b110a0",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.13",
+                "sha256":  "bfe3de149daf09e235cb1156a2fa649c61b107e0359c3ed8c2e18c3cfdc7f90c",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.14",
                 "notes":  [
-                              "Comic-bubble guides on the Activate screen: small green bubbles at the GCash field, Gift Code field and Nature download button on first launch (tap any bubble to dismiss, shown once)",
-                              "Includes 1.9.12 pricing: P100 = 30 days, P300 = 120 days everywhere (server, admin, app texts)",
-                              "Includes 1.9.10 scan fixes and 1.9.9 features: no free trial, in-app Nature Videos pack download, ticker on all screens with expiry/update reminders, reports with alarm + AI draft"
+                              "Comic-bubble guides on the Activate screen: small green bubbles at the GCash field, Gift Code field and Nature download button on first launch - tap any bubble to dismiss them all (shown once per install)",
+                              "Replaces the big welcome popup with small non-blocking bubbles",
+                              "Everything else unchanged: P100=30 days / P300=120 days, no free trial, in-app Nature pack download, ticker with expiry/update reminders, reports with alarm + AI draft"
                           ],
                 "minSdk":  23
             }
