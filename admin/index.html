@@ -104,6 +104,19 @@
   <div id="aiOut" style="white-space:pre-wrap; min-height:20px; font-size:14px"></div>
   <div class="small" style="margin-top:6px">Note: Hindi nao-verify ng AI ang GCash payment (walang GCash API). Nasa Supabase secrets lang ang Groq key — wala sa website/APK. Kung “wala pang Groq key” ang lumabas, i-set muna ng boss ang secret sa Supabase Dashboard.</div>
 
+  <h3>Customer error reports</h3>
+  <div class="row" style="margin-bottom:8px">
+    <button id="alarmBtn" class="secondary">I-enable ang alarm sound</button>
+    <button id="notifBtn" class="secondary">I-allow ang notifications</button>
+    <span class="small">Pag may bagong report mula sa app, tutunog ang PC na ito (dapat bukas ang page na ito) at gagawa ang AI ng draft reply. I-edit ang draft bago i-post.</span>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>When</th><th>Device</th><th>Message</th><th>Status</th><th>Reply</th><th>Actions</th></tr></thead>
+    <tbody id="repBody"></tbody>
+  </table>
+  </div>
+
   <h3>Activation requests</h3>
   <div style="overflow-x:auto">
   <table>
@@ -162,22 +175,26 @@ function newCode(expires) {
 function addDays(baseDate, days) { const d = new Date(baseDate); d.setDate(d.getDate() + days); return d; }
 function isoDate(d) { return d.toISOString().slice(0, 10); }
 
-let requests = [], licenses = [], gifts = [];
+let requests = [], licenses = [], gifts = [], reports = [];
 
 async function loadAll() {
   msg('Loading...');
-  const [r1, r2, r3] = await Promise.all([
+  const [r1, r2, r3, r4] = await Promise.all([
     sb.from('totooke_activation_requests').select('*').order('created_at', { ascending: false }).limit(100),
     sb.from('totooke_licenses').select('*').order('expires', { ascending: true }).limit(200),
     sb.from('totooke_gift_codes').select('*').order('created_at', { ascending: false }).limit(100),
+    sb.from('totooke_reports').select('*').order('created_at', { ascending: false }).limit(50),
   ]);
   if (r1.error) throw r1.error;
   if (r2.error) throw r2.error;
   if (r3.error) throw r3.error;
+  if (r4.error) throw r4.error;
   requests = r1.data || [];
   licenses = r2.data || [];
   gifts = r3.data || [];
+  reports = r4.data || [];
   render();
+  renderReports();
   msg('');
 }
 
@@ -357,13 +374,111 @@ window.askGroq = async function (fixedQuestion) {
   } catch (e) { out.textContent = 'AI error: ' + ((e && e.message) || e); }
 };
 
+function renderReports() {
+  const el = $('repBody');
+  if (!el) return;
+  el.innerHTML = reports.map(r => {
+    const st = r.status === 'new' ? pill('pending', 'NEW') : (r.status === 'fixed' ? pill('approved', 'FIXED') : pill('soon', esc(r.status)));
+    return `<tr>
+      <td>${esc(fmtDate(r.created_at))}${r.app_version ? '<br><span class="small">v' + esc(r.app_version) + '</span>' : ''}</td>
+      <td class="mono">${esc(String(r.device || '').slice(0, 8))}…</td>
+      <td>${esc(r.message || '')}</td>
+      <td>${st}</td>
+      <td><textarea id="reply-${r.id}" rows="3" style="width:260px;max-width:80vw">${esc(r.ai_reply || '')}</textarea></td>
+      <td>
+        <button onclick="postReply(${r.id})">I-post reply</button>
+        <button class="secondary" onclick="fixReport(${r.id})">Naayos na</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="small">Walang reports.</td></tr>';
+}
+
+window.postReply = async function (id) {
+  const txt = (($('reply-' + id) || {}).value || '').trim();
+  if (!txt) { msg('Maglagay muna ng reply text.'); return; }
+  const { error } = await sb.from('totooke_reports').update({ ai_reply: txt, status: 'replied', replied_at: new Date().toISOString() }).eq('id', id);
+  if (error) { msg('Error: ' + error.message); return; }
+  msg('Reply na-post. Makikita ng customer pag pinindot ang CHECK REPLY sa app.');
+  await loadAll();
+};
+
+window.fixReport = async function (id) {
+  const cur = reports.find(r => String(r.id) === String(id));
+  const txt = (($('reply-' + id) || {}).value || '').trim() || (cur && cur.ai_reply) || 'Naayos na po. Mag-update ng app pag may lumabas na update. Salamat sa pag-report!';
+  const { error } = await sb.from('totooke_reports').update({ ai_reply: txt, status: 'fixed', replied_at: new Date().toISOString() }).eq('id', id);
+  if (error) { msg('Error: ' + error.message); return; }
+  msg('Minarkahan bilang FIXED at na-post ang reply.');
+  await loadAll();
+};
+
+let audioCtx = null;
+let repChannel = null;
+function ensureAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+function beepAlarm() {
+  if (!audioCtx) return;
+  try {
+    const t0 = audioCtx.currentTime;
+    [0, 0.28, 0.56].forEach((off) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.001, t0 + off);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + off + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + off + 0.2);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0 + off); o.stop(t0 + off + 0.22);
+    });
+  } catch (e) {}
+}
+
+window.aiDraftForReport = async function (r) {
+  if (!r || r.ai_reply) return;
+  let key = '';
+  try { key = localStorage.getItem('totooke_groq_key') || ''; } catch (e) {}
+  if (!key) return;
+  try {
+    const { data, error } = await sb.functions.invoke('groq-assist', { body: {
+      question: 'Customer error report: ' + String(r.message || '') + ' Gumawa ng draft reply (max 60 words, Taglish). Huwag sabihing fixed na.',
+      snapshot: { report: { device: String(r.device || '').slice(0, 8), version: r.app_version || '', message: String(r.message || '').slice(0, 300) } },
+      groqKey: key,
+    }});
+    if (!error && data && data.ok && data.answer) {
+      await sb.from('totooke_reports').update({ ai_reply: String(data.answer).slice(0, 600) }).eq('id', r.id);
+    }
+  } catch (e) {}
+};
+
+function subscribeReports() {
+  if (repChannel) return;
+  try {
+    repChannel = sb.channel('totooke-reports-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'totooke_reports' }, async (payload) => {
+        const r = payload.new || {};
+        beepAlarm();
+        try { if (window.Notification && Notification.permission === 'granted') new Notification('TotoOke: bagong error report', { body: String(r.message || '').slice(0, 120) }); } catch (e) {}
+        msg('Bagong error report: ' + String(r.message || '').slice(0, 100));
+        try { await loadAll(); } catch (e) {}
+        const fresh = reports.find(x => String(x.id) === String(r.id));
+        if (fresh) await window.aiDraftForReport(fresh);
+        try { await loadAll(); } catch (e) {}
+      })
+      .subscribe();
+  } catch (e) {}
+}
+
 async function showSession(session) {
   const loggedIn = !!session;
   $('loginCard').classList.toggle('hidden', loggedIn);
   $('appCard').classList.toggle('hidden', !loggedIn);
   if (loggedIn) {
     $('whoami').textContent = session.user.email || '';
-    try { await loadAll(); } catch (e) { msg('Load error: ' + (e.message || e)); }
+    try { await loadAll(); subscribeReports(); } catch (e) { msg('Load error: ' + (e.message || e)); }
   }
 }
 
@@ -378,6 +493,8 @@ $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); 
 $('aiSummaryBtn').addEventListener('click', () => window.askGroq('Buod ng activation requests at licenses ngayon, i-flag ang kahina-hinala.'));
 $('aiAskBtn').addEventListener('click', () => window.askGroq());
 $('aiQuestion').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('aiAskBtn').click(); });
+$('alarmBtn').addEventListener('click', () => { ensureAudio(); beepAlarm(); msg('Alarm sound enabled sa device/browser na ito. Tutunog pag may bagong report (dapat bukas ang admin page).'); });
+$('notifBtn').addEventListener('click', async () => { try { const p = await Notification.requestPermission(); msg('Notification permission: ' + p); } catch (e) { msg('Notifications not supported dito.'); } });
 $('refreshBtn').addEventListener('click', () => loadAll().catch(e => msg('Error: ' + e.message)));
 $('genGiftBtn').addEventListener('click', () => window.genGift());
 $('search').addEventListener('input', render);
