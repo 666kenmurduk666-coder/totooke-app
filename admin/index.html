@@ -51,7 +51,7 @@
   <button id="installBtn" class="secondary">Install admin app</button>
   <span class="small">Phone: i-Add to Home Screen para parang app (Android Chrome: menu &rarr; Install app; iPhone Safari: Share &rarr; Add to Home Screen).</span>
 </div>
-<div id="msg"></div>
+<div id="msg" style="white-space:pre-wrap"></div>
 
 <div id="loginCard" class="card">
   <div class="row">
@@ -141,8 +141,9 @@
   <h3>Gift codes</h3>
   <div class="row" style="margin-bottom:8px">
     <input id="giftDays" type="number" min="1" value="3" style="width:110px" placeholder="Days">
-    <button id="genGiftBtn">Generate gift code</button>
-    <span class="small">I-send ang code sa friend; i-input nila sa TotoOke Activate screen.</span>
+    <input id="giftQty" type="number" min="1" max="100" value="10" style="width:80px" placeholder="Dami" title="Dami ng codes na gagawin">
+    <button id="genGiftBtn">Generate gift codes</button>
+    <span class="small">Para sa FB giveaway: gumawa ng maraming single-use codes, i-post ang mga code sa FB, sinumang unang mag-redeem ang makakakuha. Ang customer ay magta-type ng code sa Activate screen.</span>
   </div>
   <div style="overflow-x:auto">
   <table>
@@ -336,11 +337,21 @@ window.revokeLic = async function (device) {
 
 window.genGift = async function () {
   const days = parseInt($('giftDays').value || '3', 10);
+  const qty = Math.max(1, Math.min(100, parseInt($('giftQty').value || '1', 10) || 1));
   if (!(days > 0)) { msg('Enter valid days'); return; }
-  const code = 'GIFT-' + Math.random().toString(36).slice(2, 10).toUpperCase();
-  const { error } = await sb.from('totooke_gift_codes').insert({ code, days });
-  if (error) { msg('Error: ' + error.message); return; }
-  msg(`Gift code created: ${code} (${days} days) - i-send sa friend mo.`);
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const mk = () => { let s = ''; for (let i = 0; i < 8; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)]; return 'GIFT-' + s; };
+  const codes = [];
+  for (let i = 0; i < qty; i++) {
+    const code = mk();
+    const { error } = await sb.from('totooke_gift_codes').insert({ code, days });
+    if (error) { msg('Error sa code #' + (i + 1) + ': ' + error.message); break; }
+    codes.push(code);
+  }
+  if (codes.length) {
+    try { await navigator.clipboard.writeText(codes.join('\n')); } catch (e) {}
+    msg(`Nagawa ${codes.length} gift code(s) (${days} days) at nakopya na sa clipboard:\n` + codes.join('\n'));
+  }
   await loadAll();
 };
 
