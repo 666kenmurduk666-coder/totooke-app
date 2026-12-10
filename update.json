@@ -1,15 +1,15 @@
 {
-    "version":  "totooke-1.9.3",
+    "version":  "totooke-1.9.4",
     "app":  {
-                "versionCode":  13,
-                "versionName":  "1.9.3",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.3/TotoOke-Sakalam-1.9.3.apk",
+                "versionCode":  14,
+                "versionName":  "1.9.4",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.4/TotoOke-Sakalam-1.9.4.apk",
                 "bytes":  25574267,
-                "sha256":  "5e0acb845b025fdb6f79f7e924a469bbde4ae1b1da625cf966bb6ecdd9f093f7",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/tag/v1.9.3",
+                "sha256":  "89b6ac16529303ee90616ef5a13cceae48e5fbcfc4b265087d13654bd24f6bc6",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.4",
                 "notes":  [
-                              "TotoOke Sakalam 1.9.3 - OTA update",
-                              "Installs from 1.9.2 update in-app, songs and settings are kept"
+                              "TotoOke Sakalam 1.9.4 - Supabase license check (phase 1)",
+                              "Check-only muna: naka-log ang license status, walang lock-out"
                           ],
                 "minSdk":  23
             }
