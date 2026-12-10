@@ -1,16 +1,14 @@
 {
-    "version":  "totooke-1.9.14",
+    "version":  "totooke-1.9.15",
     "app":  {
-                "versionCode":  24,
-                "versionName":  "1.9.14",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.14/TotoOke-Sakalam-1.9.14.apk",
+                "versionCode":  25,
+                "versionName":  "1.9.15",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.15/TotoOke-Sakalam-1.9.15.apk",
                 "bytes":  25619410,
-                "sha256":  "bfe3de149daf09e235cb1156a2fa649c61b107e0359c3ed8c2e18c3cfdc7f90c",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.14",
+                "sha256":  "6023f9d1aad2ad045cceb42d816ffc63fea80d31bd92a6afb97ae7287d2c6e24",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.15",
                 "notes":  [
-                              "Comic-bubble guides on the Activate screen: small green bubbles at the GCash field, Gift Code field and Nature download button on first launch - tap any bubble to dismiss them all (shown once per install)",
-                              "Replaces the big welcome popup with small non-blocking bubbles",
-                              "Everything else unchanged: P100=30 days / P300=120 days, no free trial, in-app Nature pack download, ticker with expiry/update reminders, reports with alarm + AI draft"
+                              "Fix: NUMBER keypad panel no longer auto-closes after 10 seconds - after a song ends, the keypad stays so you can type the next song code right away. Other panels (search/favorites/history/queue/controls) still auto-hide after 10 seconds."
                           ],
                 "minSdk":  23
             }
