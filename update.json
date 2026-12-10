@@ -1,15 +1,15 @@
 {
-    "version":  "totooke-1.9.2",
+    "version":  "totooke-1.9.3",
     "app":  {
-                "versionCode":  12,
-                "versionName":  "1.9.2",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.2/TotoOke-Sakalam-1.9.2.apk",
+                "versionCode":  13,
+                "versionName":  "1.9.3",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.3/TotoOke-Sakalam-1.9.3.apk",
                 "bytes":  25574267,
-                "sha256":  "a5f25ca64962d2ed3c4ba1daadb9539883253d0b6cd1508c55bb1846d6d78fb7",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/tag/v1.9.2",
+                "sha256":  "57eb49f155063cadd1c1068ed87c13e1fc25a9eae1a9a4f6a160ed61f17bed4f",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/tag/v1.9.3",
                 "notes":  [
-                              "TotoOke Sakalam 1.9.2 - OTA update",
-                              "In-app update from 1.9.1 works - songs and settings are kept"
+                              "TotoOke Sakalam 1.9.3 - OTA update",
+                              "Installs from 1.9.2 update in-app, songs and settings are kept"
                           ],
                 "minSdk":  23
             }
