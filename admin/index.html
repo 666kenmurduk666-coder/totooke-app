@@ -249,7 +249,7 @@ function render() {
       <td>
         ${r.status === 'pending' ? `
           <button onclick="approve(${r.id}, 30)">Approve 30d</button>
-          <button class="secondary" onclick="approve(${r.id}, 90)">Approve 90d</button>
+          <button class="secondary" onclick="approve(${r.id}, 120)">Approve 120d</button>
           <button class="danger" onclick="rejectReq(${r.id})">Reject</button>` : (r.status === 'approved' ? `<span class="small">see license below</span>` : '')}
       </td>
     </tr>`).join('') || '<tr><td colspan="6" class="small">No requests.</td></tr>';
