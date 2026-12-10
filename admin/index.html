@@ -82,7 +82,6 @@
     <strong id="whoami" class="grow"></strong>
     <input id="search" class="grow" type="search" placeholder="Search device / GCash ref / code">
     <button id="refreshBtn" class="secondary">Refresh</button>
-    <button id="restartBtn" class="secondary">Restart app</button>
     <button id="logoutBtn" class="secondary">Logout</button>
   </div>
   <div id="stats" class="sub" style="margin-top:10px"></div>
@@ -563,20 +562,6 @@ $('aiAskBtn').addEventListener('click', () => window.askGroq());
 $('aiQuestion').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('aiAskBtn').click(); });
 $('alarmBtn').addEventListener('click', () => { ensureAudio(); beepAlarm(); msg('Alarm sound enabled sa device/browser na ito. Tutunog pag may bagong report (dapat bukas ang admin page).'); });
 $('notifBtn').addEventListener('click', async () => { try { const p = await Notification.requestPermission(); msg('Notification permission: ' + p); } catch (e) { msg('Notifications not supported dito.'); } });
-$('restartBtn').addEventListener('click', async () => {
-  msg('Nire-restart ang admin app (binubura ang cache, tapos reload)...');
-  try {
-    if ('serviceWorker' in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
-    }
-    if (window.caches) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
-    }
-  } catch (e) {}
-  setTimeout(() => location.reload(), 300);
-});
 $('refreshBtn').addEventListener('click', () => loadAll().catch(e => msg('Error: ' + e.message)));
 $('genGiftBtn').addEventListener('click', () => window.genGift());
 $('search').addEventListener('input', render);
