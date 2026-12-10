@@ -1,15 +1,15 @@
 {
-    "version":  "totooke-1.9.4",
+    "version":  "totooke-1.9.5",
     "app":  {
-                "versionCode":  14,
-                "versionName":  "1.9.4",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.4/TotoOke-Sakalam-1.9.4.apk",
-                "bytes":  25574267,
-                "sha256":  "89b6ac16529303ee90616ef5a13cceae48e5fbcfc4b265087d13654bd24f6bc6",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.4",
+                "versionCode":  15,
+                "versionName":  "1.9.5",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.5/TotoOke-Sakalam-1.9.5.apk",
+                "bytes":  25590651,
+                "sha256":  "388cba20ab7cc8674b5de5faf278ed0c902e4fdc4ae84ec9b6879ca99bde9dba",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.5",
                 "notes":  [
-                              "TotoOke Sakalam 1.9.4 - Supabase license check (phase 1)",
-                              "Check-only muna: naka-log ang license status, walang lock-out"
+                              "TotoOke Sakalam 1.9.5 - Activation screen",
+                              "May TotoOke Activate icon: makikita ang Device ID at license status, puwedeng mag-submit ng GCash activation request. Check-only pa rin, walang lock-out."
                           ],
                 "minSdk":  23
             }
