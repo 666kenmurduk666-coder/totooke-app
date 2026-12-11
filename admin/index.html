@@ -114,6 +114,11 @@
   </div>
 
   <h3>Activation requests</h3>
+  <div class="card" style="padding:10px;margin:8px 0">
+    <strong>Paid GCash references (monitor)</strong>
+    <span id="paidSummary" class="small"></span>
+    <div id="paidRefs" style="margin-top:6px"></div>
+  </div>
   <div class="row" style="margin-bottom:6px">
     <label class="small"><input type="checkbox" id="showBlank" onchange="render()"> Ipakita ang rejected na walang GCash ref (test/spam)</label>
     <span id="reqHiddenInfo" class="small"></span>
@@ -242,6 +247,18 @@ function render() {
   const hiddenBlank = allReq.filter(r => r.status === 'rejected' && !(r.gcash_ref || '').trim()).length;
   const visibleReq = showBlank ? allReq : allReq.filter(r => !(r.status === 'rejected' && !(r.gcash_ref || '').trim()));
   const hi = $('reqHiddenInfo'); if (hi) hi.textContent = (!showBlank && hiddenBlank) ? `${hiddenBlank} blank rejected hidden — i-check ang box para ipakita.` : '';
+  const paidRefs = requests.filter(r => (r.gcash_ref || '').trim());
+  const paidApprovedSum = paidRefs.filter(r => r.status === 'approved').reduce((a, r) => a + Number(r.amount || 0), 0);
+  const paidPending = paidRefs.filter(r => r.status === 'pending').length;
+  const ps = $('paidSummary'); if (ps) ps.textContent = ` — ${paidRefs.length} paid ref(s) • ₱${paidApprovedSum} approved total • ${paidPending} pending`;
+  const pr = $('paidRefs');
+  if (pr) pr.innerHTML = paidRefs.slice(0, 20).map(r => `
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid #26313d;padding:4px 0">
+      <span class="mono">${esc(r.gcash_ref)}</span>
+      <span class="small">${esc(fmtDate(r.created_at))} · ₱${esc(r.amount ?? '')} · ${esc(String(r.device || '').slice(0, 8))}… ${pill(r.status)}</span>
+      <button class="secondary" onclick="copyText('${esc(r.gcash_ref)}')">Copy ref</button>
+    </div>`).join('') || '<span class="small">Wala pang paid references.</span>';
+
   $('reqBody').innerHTML = visibleReq.map(r => `
     <tr>
       <td>${esc(fmtDate(r.created_at))}</td>
