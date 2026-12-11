@@ -1,14 +1,14 @@
 {
-    "version":  "totooke-1.9.16",
+    "version":  "totooke-1.9.17",
     "app":  {
-                "versionCode":  26,
-                "versionName":  "1.9.16",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.16/TotoOke-Sakalam-1.9.16.apk",
-                "bytes":  26401746,
-                "sha256":  "fe6488ccb19d7b6b9c0d6f1f03cdc2cb331b97b706de9d75aee48a8770aad912",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.16",
+                "versionCode":  27,
+                "versionName":  "1.9.17",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.17/TotoOke-Sakalam-1.9.17.apk",
+                "bytes":  26307538,
+                "sha256":  "895790a2cb1ee064605fa5e35fc6a196a7103d32e8c4e0fb60cd1a38bc7679a2",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.17",
                 "notes":  [
-                              "Christmas update!"
+                              "Minor fix update!"
                           ],
                 "minSdk":  23
             }
