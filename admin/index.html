@@ -13,35 +13,33 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  body { font-family: system-ui, sans-serif; background: #101418; color: #e6edf3; margin: 0; padding: 20px; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .sub { color: #9fb3c8; font-size: 13px; margin-bottom: 16px; }
-  .card { background: #171d24; border: 1px solid #26313d; border-radius: 10px; padding: 16px; margin: 14px 0; }
-  input, button, textarea { font-size: 15px; padding: 9px 12px; border-radius: 8px; border: 1px solid #33404e; background: #0d1117; color: #e6edf3; }
+  body { font-family: system-ui, sans-serif; background: #101418; color: #e6edf3; margin: 0; padding: 12px; font-size: 14px; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  h3 { font-size: 15px; margin: 12px 0 6px; }
+  .sub { color: #9fb3c8; font-size: 12px; margin-bottom: 8px; }
+  .card { background: #171d24; border: 1px solid #26313d; border-radius: 8px; padding: 12px; margin: 10px 0; }
+  input, button, textarea { font-size: 14px; padding: 7px 10px; border-radius: 7px; border: 1px solid #33404e; background: #0d1117; color: #e6edf3; }
   button { background: #1f6f43; border-color: #1f6f43; cursor: pointer; font-weight: 600; }
   button.secondary { background: #26313d; border-color: #33404e; }
   button.danger { background: #8b2e2e; border-color: #8b2e2e; }
   button:disabled { opacity: .5; cursor: default; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #26313d; vertical-align: top; }
+  th, td { text-align: left; padding: 5px 7px; border-bottom: 1px solid #26313d; vertical-align: top; }
   th { color: #9fb3c8; }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; }
   .pending { background: #5c4a12; color: #ffd66e; }
   .approved { background: #123d24; color: #7ee787; }
   .rejected { background: #3d1616; color: #ff9d9d; }
   .expired { background: #3d1616; color: #ff9d9d; }
   .soon { background: #5c4a12; color: #ffd66e; }
   .valid { background: #123d24; color: #7ee787; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .grow { flex: 1; }
-  #msg { min-height: 20px; color: #ffd66e; font-size: 14px; }
+  #msg { min-height: 16px; color: #ffd66e; font-size: 13px; }
   .small { font-size: 12px; color: #9fb3c8; }
   .hidden { display: none; }
   .mono { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
   a { color: #7ee787; }
-  .qrbox { background: #fff; padding: 10px; border-radius: 10px; width: 168px; height: 168px; display: flex; align-items: center; justify-content: center; }
-  .qrbox img, .qrbox canvas { max-width: 148px; max-height: 148px; }
-  .qrcap { width: 188px; margin-top: 6px; text-align: center; }
 </style>
 </head>
 <body>
@@ -60,21 +58,6 @@
     <button id="loginBtn">Login</button>
   </div>
   <div class="small" style="margin-top:8px">Account is created by the owner in Supabase Dashboard (Authentication &rarr; Users). Public sign-up should be disabled.</div>
-</div>
-
-<div class="card">
-  <h3 style="margin-top:0">Share / Download</h3>
-  <div class="row" style="align-items:flex-start">
-    <div>
-      <div id="qrApp" class="qrbox"></div>
-      <div class="small qrcap">I-scan para i-download ang <b>TotoOke app</b><br><a href="https://github.com/666kenmurduk666-coder/totooke-app/releases/latest" target="_blank" rel="noopener">GitHub releases (latest)</a></div>
-    </div>
-    <div>
-      <div id="qrAdmin" class="qrbox"></div>
-      <div class="small qrcap">I-scan para buksan ang <b>TotoOke Admin</b> sa phone<br><a href="https://totooke-app-admin.vercel.app/" target="_blank" rel="noopener">totooke-app-admin.vercel.app</a></div>
-    </div>
-  </div>
-  <div class="small" style="margin-top:8px">Tip: i-scan ang Admin QR gamit ang phone camera, mag-login, tapos i-Add to Home Screen para one-tap na ang pag-monitor kahit nasa malayo.</div>
 </div>
 
 <div id="appCard" class="card hidden">
@@ -131,6 +114,10 @@
   </div>
 
   <h3>Activation requests</h3>
+  <div class="row" style="margin-bottom:6px">
+    <label class="small"><input type="checkbox" id="showBlank" onchange="render()"> Ipakita ang rejected na walang GCash ref (test/spam)</label>
+    <span id="reqHiddenInfo" class="small"></span>
+  </div>
   <div style="overflow-x:auto">
   <table>
     <thead><tr><th>When</th><th>Device</th><th>GCash ref</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
@@ -239,11 +226,27 @@ function render() {
   const sumWeek = requests.filter(r => r.status === 'approved' && new Date(r.created_at).getTime() >= weekAgo).reduce((a, r) => a + amt(r), 0);
   $('stats').textContent = `${requests.length} requests (${pending} pending) • ${licenses.length} licenses (${expiringSoon} expiring within 7 days) • ₱${sumDay} approved today • ₱${sumWeek} last 7 days • ${seenDevices.length} devices seen`;
 
-  $('reqBody').innerHTML = requests.filter(r => match(r.device, r.gcash_ref, r.status)).map(r => `
+  const seenById = {};
+  (seenDevices || []).forEach(d => { if (d && d.device) seenById[d.device] = d; });
+  const deviceCell = (device) => {
+    const s = seenById[device];
+    const model = s ? (s.model || '') : '';
+    const ver = s ? (s.app_version || '') : '';
+    const isTest = /sdk_gphone|GFE4J/i.test(model) || String(device || '').startsWith('5821b7a7') || String(device || '').startsWith('edef7e9d');
+    const badge = isTest ? ' <span class="pill pending">TEST</span>' : '';
+    const sub = (model || ver) ? `<br><span class="small">${esc(model)}${ver ? ' · v' + esc(ver) : ''}</span>` : '';
+    return `<span class="mono">${esc(device || '')}</span>${badge}${sub}`;
+  };
+  const showBlank = $('showBlank') && $('showBlank').checked;
+  const allReq = requests.filter(r => match(r.device, r.gcash_ref, r.status));
+  const hiddenBlank = allReq.filter(r => r.status === 'rejected' && !(r.gcash_ref || '').trim()).length;
+  const visibleReq = showBlank ? allReq : allReq.filter(r => !(r.status === 'rejected' && !(r.gcash_ref || '').trim()));
+  const hi = $('reqHiddenInfo'); if (hi) hi.textContent = (!showBlank && hiddenBlank) ? `${hiddenBlank} blank rejected hidden — i-check ang box para ipakita.` : '';
+  $('reqBody').innerHTML = visibleReq.map(r => `
     <tr>
       <td>${esc(fmtDate(r.created_at))}</td>
-      <td class="mono">${esc(r.device || '')}</td>
-      <td class="mono">${esc(r.gcash_ref || '')}</td>
+      <td>${deviceCell(r.device)}</td>
+      <td class="mono">${(r.gcash_ref || '').trim() ? esc(r.gcash_ref) : '<span class="small">— blank —</span>'}</td>
       <td>${esc(r.amount ?? '')}</td>
       <td>${pill(r.status)}</td>
       <td>
@@ -256,7 +259,7 @@ function render() {
 
   $('licBody').innerHTML = licenses.filter(l => match(l.device, l.code, l.expires)).map(l => `
     <tr>
-      <td class="mono">${esc(l.device || '')}</td>
+      <td>${deviceCell(l.device)}</td>
       <td class="mono">${esc(l.code || '')}</td>
       <td>${licensePill(l.expires)}</td>
       <td>
@@ -652,13 +655,8 @@ sb.auth.getSession().then(({ data }) => showSession(data.session));
 // PWA install + QR codes + service worker (works on Vercel and GitHub Pages)
 (function () {
   try {
-    var APP_URL = 'https://github.com/666kenmurduk666-coder/totooke-app/releases/latest';
-    var ADMIN_URL = 'https://totooke-app-admin.vercel.app/';
-    if (window.QRCode) {
-      new QRCode(document.getElementById('qrApp'), { text: APP_URL, width: 148, height: 148, correctLevel: QRCode.CorrectLevel.M });
-      new QRCode(document.getElementById('qrAdmin'), { text: ADMIN_URL, width: 148, height: 148, correctLevel: QRCode.CorrectLevel.M });
-    }
-  } catch (e) { /* QR is optional; links below still work */ }
+    // QR share section removed (compact admin)
+  } catch (e) {}
 
   var deferredInstall = null;
   window.addEventListener('beforeinstallprompt', function (e) {
