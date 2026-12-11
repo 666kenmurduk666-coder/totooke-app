@@ -61,6 +61,12 @@
 </div>
 
 <div id="appCard" class="card hidden">
+  <div id="waitBanner" class="card" style="margin:0 0 10px">
+    <strong id="waitTitle" style="color:#ffd35c">WAITING FOR ACTIVATION</strong>
+    <span id="waitSummary" class="small"></span>
+    <div id="waitList"></div>
+    <div id="codeSummary" class="small" style="margin-top:6px"></div>
+  </div>
   <div class="row">
     <strong id="whoami" class="grow"></strong>
     <input id="search" class="grow" type="search" placeholder="Search device / GCash ref / code">
@@ -230,6 +236,27 @@ function render() {
   const weekAgo = Date.now() - 7 * 86400000;
   const sumWeek = requests.filter(r => r.status === 'approved' && new Date(r.created_at).getTime() >= weekAgo).reduce((a, r) => a + amt(r), 0);
   $('stats').textContent = `${requests.length} requests (${pending} pending) • ${licenses.length} licenses (${expiringSoon} expiring within 7 days) • ₱${sumDay} approved today • ₱${sumWeek} last 7 days • ${seenDevices.length} devices seen`;
+  const pendingReq = requests.filter(r => r.status === 'pending');
+  const wb = $('waitBanner'), wt = $('waitTitle'), ws = $('waitSummary'), wl = $('waitList');
+  if (wb) {
+    if (pendingReq.length) {
+      wb.style.background = '#2b0d16'; wb.style.borderColor = '#ff4757';
+      if (wt) wt.textContent = 'WAITING FOR ACTIVATION — ' + pendingReq.length + ' customer(s) waiting';
+      if (ws) ws.textContent = ' Check the payment in your GCash app, then approve or reject below.';
+      if (wl) wl.innerHTML = pendingReq.slice(0, 5).map(r => `<div class="row" style="justify-content:space-between;border-bottom:1px solid #26313d;padding:3px 0"><span class="mono">${esc(r.gcash_ref || '(no ref)')}</span><span class="small">${esc(fmtDate(r.created_at))} · ₱${esc(r.amount ?? '')} · ${esc(String(r.device || '').slice(0, 8))}…</span><button class="secondary" onclick="copyText('${esc(r.gcash_ref || '')}')">Copy ref</button></div>`).join('');
+    } else {
+      wb.style.background = ''; wb.style.borderColor = '';
+      if (wt) wt.textContent = 'WAITING FOR ACTIVATION';
+      if (ws) ws.textContent = ' — no one waiting right now.';
+      if (wl) wl.innerHTML = '';
+    }
+  }
+  const cs = $('codeSummary');
+  if (cs) {
+    const gUnused = gifts.filter(g => !g.used_by).length;
+    const gUsed = gifts.length - gUnused;
+    cs.textContent = `Gift codes buod: ${gifts.length} total • ${gUnused} unused • ${gUsed} used`;
+  }
 
   const seenById = {};
   (seenDevices || []).forEach(d => { if (d && d.device) seenById[d.device] = d; });
