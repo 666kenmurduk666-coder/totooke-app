@@ -1,12 +1,12 @@
 {
-    "version":  "totooke-1.9.26",
+    "version":  "totooke-1.9.27",
     "app":  {
-                "versionCode":  36,
-                "versionName":  "1.9.26",
-                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.26/TotoOke-Sakalam-1.9.26.apk",
+                "versionCode":  37,
+                "versionName":  "1.9.27",
+                "apk":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/download/v1.9.27/TotoOke-Sakalam-1.9.27.apk",
                 "bytes":  26307538,
-                "sha256":  "532785ca150425c204a940e78a9647923cc7c1359dd3f040a8bee32e10145242",
-                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.26",
+                "sha256":  "57c6c8ddc72de10cae4acf59490beaaf5b39e2c47c49b5b8da1f399bf6135a6e",
+                "page":  "https://github.com/666kenmurduk666-coder/totooke-app/releases/v1.9.27",
                 "notes":  [
                               "New update available! Latest songs and system improvements are ready - update now to enjoy them in TotoOke."
                           ],
