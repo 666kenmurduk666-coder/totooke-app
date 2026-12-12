@@ -146,6 +146,7 @@
     <input id="giftQty" type="number" min="1" max="100" value="10" style="width:80px" placeholder="Dami" title="Dami ng codes na gagawin">
     <button id="genGiftBtn">Generate gift codes</button>
     <button id="copyAllGiftBtn" class="secondary">Copy all unused codes</button>
+    <button class="secondary" onclick="copyFbPost()">Copy FB post (10 codes)</button>
     <span class="small">Para sa FB giveaway: gumawa ng maraming single-use codes, i-post ang mga code sa FB, sinumang unang mag-redeem ang makakakuha. Ang customer ay magta-type ng code sa Activate screen.</span>
   </div>
   <div style="overflow-x:auto">
@@ -269,7 +270,7 @@ function render() {
       const d = daysLeft(l.expires);
       const dev8 = String(l.device || '').slice(0, 8);
       const label = d < 0 ? `EXPIRED: ${fmtDate(l.expires)}` : `Mag-e-expire: ${fmtDate(l.expires)} (${d}d left)`;
-      items.push(`<div class="row" style="justify-content:space-between;border-bottom:1px solid #26313d;padding:3px 0"><span>⏰ <b>${esc(label)}</b> · device <span class="mono">${esc(dev8)}…</span> · code <span class="mono">${esc(l.code || '')}</span></span><button class="secondary" onclick="copyText('${esc(l.device || '')}')">Copy device</button></div>`);
+      items.push(`<div class="row" style="justify-content:space-between;border-bottom:1px solid #26313d;padding:3px 0"><span>⏰ <b>${esc(label)}</b> · device <span class="mono">${esc(dev8)}…</span> · code <span class="mono">${esc(l.code || '')}</span></span><button class="secondary" onclick="copyText('${esc(l.device || '')}')">Copy device</button> <button class="secondary" onclick="copyPaalala('${esc(l.device || '')}','${esc(l.code || '')}','${esc(fmtDate(l.expires))}')">Copy paalala</button></div>`);
     });
     if (pendingReq.length) items.push(`<div style="padding:3px 0">🟡 May <b>${pendingReq.length}</b> customer(s) naghihintay ng activation — tingnan ang WAITING FOR ACTIVATION sa taas.</div>`);
     const bb = $('bulletin');
@@ -554,6 +555,21 @@ window.copyText = function (t) {
   try {
     navigator.clipboard.writeText(String(t)).then(() => msg('Nakopya: ' + String(t).slice(0, 48)), () => msg('Hindi ma-copy dito; i-tap nang matagal para kopyahin.'));
   } catch (e) { msg('Hindi ma-copy dito sa browser na ito.'); }
+};
+
+window.copyPaalala = function (device, code, expires) {
+  const d = daysLeft(expires);
+  const when = d < 0 ? `nag-expire noong ${expires}` : `mag-e-expire sa ${expires}`;
+  const m = `Kamusta po! Paalala lang po: ${when} ang TotoOke Sakalam license ng device ninyo (code: ${code}). Renew na po kayo para hindi maputol ang kantahan: GCash 09953591667 — P100 = 30 days o P300 = 120 days. Pagkatapos pong magbayad, i-send po ang GCash reference number sa TotoOke Activate screen. Salamat po!`;
+  window.copyText(m);
+};
+
+window.copyFbPost = function () {
+  const unused = gifts.filter(g => !g.used_by);
+  const codes = unused.slice(0, 10).map(g => g.code).join('\n');
+  const m = `🎤 TOTOOKE SAKALAM — LIBRENG GIFT CODES! 🎵\n\nDownload: (ilagay dito ang MediaFire link)\n\nUnang 10 makapag-redeem sa TotoOke Activate screen ang mananalo:\n${codes}\n\nMag-comment lang ng TOTOOKE sa post na ito. Good vibes and happy singing! 🎶`;
+  window.copyText(m);
+  msg('FB post copied — palitan ang download link bago i-post.');
 };
 
 window.postReply = async function (id) {
