@@ -67,6 +67,10 @@
     <div id="waitList"></div>
     <div id="codeSummary" class="small" style="margin-top:6px"></div>
   </div>
+  <div id="bulletin" class="card" style="margin:0 0 10px">
+    <strong style="color:#ffb020">📋 PAALALA / BULLETIN BOARD</strong>
+    <div id="bulletinList" class="small" style="margin-top:4px"></div>
+  </div>
   <div class="row">
     <strong id="whoami" class="grow"></strong>
     <input id="search" class="grow" type="search" placeholder="Search device / GCash ref / code">
@@ -256,6 +260,28 @@ function render() {
     const gUnused = gifts.filter(g => !g.used_by).length;
     const gUsed = gifts.length - gUnused;
     cs.textContent = `Gift codes buod: ${gifts.length} total • ${gUnused} unused • ${gUsed} used`;
+  }
+  const bl = $('bulletinList');
+  if (bl) {
+    const items = [];
+    const soon = licenses.filter(l => { const d = daysLeft(l.expires); return !isNaN(d) && d <= 3; });
+    soon.forEach(l => {
+      const d = daysLeft(l.expires);
+      const dev8 = String(l.device || '').slice(0, 8);
+      const label = d < 0 ? `EXPIRED: ${fmtDate(l.expires)}` : `Mag-e-expire: ${fmtDate(l.expires)} (${d}d left)`;
+      items.push(`<div class="row" style="justify-content:space-between;border-bottom:1px solid #26313d;padding:3px 0"><span>⏰ <b>${esc(label)}</b> · device <span class="mono">${esc(dev8)}…</span> · code <span class="mono">${esc(l.code || '')}</span></span><button class="secondary" onclick="copyText('${esc(l.device || '')}')">Copy device</button></div>`);
+    });
+    if (pendingReq.length) items.push(`<div style="padding:3px 0">🟡 May <b>${pendingReq.length}</b> customer(s) naghihintay ng activation — tingnan ang WAITING FOR ACTIVATION sa taas.</div>`);
+    const bb = $('bulletin');
+    if (items.length) {
+      if (bb) { bb.style.background = '#2b1d05'; bb.style.borderColor = '#ffb020'; }
+      let html = items.join('');
+      if (soon.length) html += '<div class="small" style="margin-top:4px">Paalalahanan ang customer na mag-renew (GCash ₱100 = 30 days · ₱300 = 120 days) bago mag-lock ang app.</div>';
+      bl.innerHTML = html;
+    } else {
+      if (bb) { bb.style.background = ''; bb.style.borderColor = ''; }
+      bl.textContent = '✅ Walang paalala ngayon — walang mag-e-expire sa susunod na 3 araw at walang naghihintay ng activation.';
+    }
   }
 
   const seenById = {};
